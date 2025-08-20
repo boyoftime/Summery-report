@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Profits Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    /* # Base reset and layout */
+    :root{
+      --bg: #0b1220;
+      --card: #121a2b;
+      --ink: #eaf0ff;
+      --muted: #9fb0d1;
+      --accent: #22c55e; /* Green */
+      --accent-2: #3b82f6; /* Blue */
+      --danger: #ef4444;
+      --border: #1f2a44;
+      --chip: #0f172a;
+      --input-bg: #0f1628;
+      --gold: #f59e0b; /* Gold color for Super Admin */
+    }
+    *{ box-sizing: border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+      background: radial-gradient(1200px 600px at 20% -10%, #1b2540 0%, var(--bg) 60%);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap{
+      max-width: 980px;
+      margin: 40px auto;
+      padding: 0 16px 60px;
+    }
+
+    /* # Card + header */
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0)) ,
+                  var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      padding: 24px;
+    }
+    .title{
+      display:flex;
+      align-items:center;
+      gap:16px;
+      margin: 0 0 24px;
+      font-weight: 800;
+      font-size: clamp(22px, 3vw, 28px);
+      letter-spacing: .3px;
+    }
+    .title svg { width: 32px; height: 32px; color: var(--accent); }
+    .title .chip{
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--chip);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      letter-spacing: .3px;
+      margin-left: auto;
+    }
+
+    /* # Grid form */
+    .grid{ display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+    .col-6{ grid-column: span 6; }
+    .col-12{ grid-column: span 12; }
+
+    @media (max-width: 720px){
+      .col-6,.col-12{ grid-column: 1 / -1; }
+    }
+
+    /* # Inputs */
+    label{ display:block; font-weight: 700; margin-bottom: 8px; color: var(--muted); letter-spacing:.2px; }
+    input[type="number"], input[type="text"], select{
+      width: 100%;
+      padding: 14px 14px;
+      font-size: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--ink);
+      outline: none;
+      transition: box-shadow .2s ease, border-color .2s ease;
+    }
+    input[type="number"]:focus, input[type="text"]:focus, select:focus{
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 4px rgba(59,130,246,0.25);
+    }
+    .hint{ font-size: 12px; color: var(--muted); margin-top: 6px; }
+    
+    /* # Slider Input with Fill */
+    .slider-group { display: flex; align-items: center; gap: 16px; }
+    .slider-group output { font-weight: 700; color: var(--accent-2); font-size: 18px; }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 8px;
+      background: var(--input-bg);
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      outline: none;
+      --slider-fill-percent: 100%; /* JS will update this */
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      background: linear-gradient(to right, var(--accent-2) 0%, var(--accent-2) var(--slider-fill-percent), var(--input-bg) var(--slider-fill-percent), var(--input-bg) 100%);
+      border-radius: 5px;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      background: linear-gradient(to right, var(--accent-2) 0%, var(--accent-2) var(--slider-fill-percent), var(--input-bg) var(--slider-fill-percent), var(--input-bg) 100%);
+      border-radius: 5px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 20px; height: 20px; margin-top: -7px;
+      background: var(--accent-2); cursor: pointer;
+      border-radius: 50%; border: 3px solid var(--card);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px; height: 20px;
+      background: var(--accent-2); cursor: pointer;
+      border-radius: 50%; border: 3px solid var(--card);
+    }
+
+    /* # Optional USDT Section */
+    .usdt-options {
+        grid-column: 1 / -1; background: rgba(0,0,0,0.1); border: 1px solid var(--border);
+        border-radius: 12px; padding: 16px; margin-top: 8px;
+        display: none; opacity: 0; transform: translateY(-10px);
+        transition: opacity .3s ease, transform .3s ease;
+    }
+    .usdt-options.visible { display: block; opacity: 1; transform: translateY(0); }
+    .checkbox-group { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    #includeTzs { width: 18px; height: 18px; accent-color: var(--accent-2); }
+    .checkbox-group label { margin: 0; cursor: pointer; user-select:none;}
+    #rateBox { display: none; }
+
+    /* # Buttons */
+    .actions{ display:flex; flex-wrap:wrap; gap: 12px; margin-top: 10px; }
+    button{
+      appearance: none; border: 1px solid var(--border); background: #101a2e; color: var(--ink);
+      padding: 12px 16px; border-radius: 12px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease, background-color .2s ease;
+    }
+    button svg { width: 16px; height: 16px; }
+    button:hover{ transform: translateY(-2px); border-color: var(--accent-2); box-shadow: 0 8px 25px rgba(59,130,246,0.20); }
+    button:active{ transform: translateY(0); }
+    .btn-primary{ background: linear-gradient(180deg, rgba(34,197,94,0.25), rgba(34,197,94,0.1)) , #0f1f16; border-color: #14492d; }
+    .btn-primary:hover{ border-color: var(--accent); box-shadow: 0 8px 25px rgba(34,197,94,0.25); }
+    .btn-danger{ background: linear-gradient(180deg, rgba(239,68,68,0.25), rgba(239,68,68,0.1)) , #2a0f14; border-color: #4f1a22; }
+    .btn-danger:hover{ border-color: var(--danger); box-shadow: 0 8px 25px rgba(239,68,68,0.25); }
+    button:disabled{ opacity: .5; cursor: not-allowed; box-shadow: none; transform: none; }
+
+    /* # Report area */
+    .report{
+      margin-top: 28px; padding: 20px; border: 1px dashed var(--border);
+      border-radius: 16px; background: #0b1426; display:none;
+    }
+    .report.visible{ display: block; animation: fadeInUp .5s ease-out; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .report-header{
+      display:flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 16px; border-bottom:1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px;
+    }
+    .report-title{ font-size: clamp(20px, 2.6vw, 26px); font-weight: 900; letter-spacing: .3px; }
+    .report-meta{ text-align:right; color: var(--muted); font-size: 14px; }
+    
+    /* # Table & Mobile Optimization */
+    .table-wrapper { overflow-x: auto; }
+    .table{
+      width:100%; border-collapse: collapse; border-radius: 12px; 
+      border: 1px solid var(--border); background: #0e1830;
+    }
+    .table th, .table td{
+      padding: 12px 14px; border-bottom:1px solid var(--border); text-align: right; 
+      font-variant-numeric: tabular-nums; transition: background-color .2s ease; white-space: nowrap;
+    }
+    .table th:first-child, .table td:first-child{ text-align:left; }
+    .table tr:last-child td{ border-bottom:0; }
+    .table tbody tr:hover td { background-color: rgba(255,255,255,0.05); }
+    .tzs-col { display: table-cell; }
+    .table.hide-tzs .tzs-col { display: none; }
+    .portion-name { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .portion-name svg { width: 18px; height: 18px; color: var(--gold); }
+    .portion-subname { font-size: 12px; color: var(--muted); opacity: 0.8; margin-top: 2px; font-weight: 400; }
+
+    .badge{
+      padding: 4px 10px; font-size: 12px; border-radius: 999px;
+      border:1px solid var(--border); background:#071022; color: var(--muted);
+    }
+    .total{ font-weight: 900; color: var(--accent-2); } /* Changed to blue */
+    .sum-super-admin{ color: var(--gold); font-weight: 800; }
+    .muted{ color: var(--muted); }
+    .text-gold { color: var(--gold); font-weight: 700; }
+    .text-green { color: var(--accent); font-weight: 700; }
+
+    /* # Highlighting Styles */
+    tr.admin-row td {
+        background-color: rgba(34, 197, 94, 0.08); /* Faint green highlight */
+    }
+    tr.super-admin-total-row {
+        border-top: 2px solid var(--border);
+    }
+    tr.super-admin-total-row td {
+        background-color: rgba(245, 158, 11, 0.08); /* Faint gold highlight */
+        font-weight: 900;
+    }
+
+    .footer-note{ margin-top: 14px; color: var(--muted); font-size: 13px; }
+
+    /* # Print styles */
+    @media print{
+      body{ background:#fff; color:#000; }
+      .card, .report{ box-shadow:none !important; background:#fff !important; border: none !important; }
+      .actions, .input-panel{ display:none !important; }
+      .wrap{ margin:0; padding:0; }
+      .table{ border-color:#ddd; }
+      .table th, .table td{ border-bottom:1px solid #ddd; color:#000; }
+      .badge{ border-color:#ddd; background:#f5f5f5; color:#333; }
+      .sum-super-admin, .total, .text-gold, .text-green { color:#000; }
+      .table.hide-tzs .tzs-col { display: none; }
+      .portion-name svg { display: none; }
+      tr.admin-row td, tr.super-admin-total-row td { background-color: #f0f0f0 !important; }
+      @page{ size: A4; margin: 16mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="title">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h12A2.25 2.25 0 0020.25 14.25V3.75M3.75 3h16.5M3.75 3A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21h16.5a2.25 2.25 0 002.25-2.25V5.25A2.25 2.25 0 0018.75 3m-15 0h16.5" /></svg>
+        Profits Calculator
+        <span class="chip">Role-Based Split</span>
+      </div>
+
+      <!-- # Input Panel -->
+      <div class="grid input-panel">
+        <div class="col-6">
+          <label for="superAdminName">Super Admin Name</label>
+          <input id="superAdminName" type="text" placeholder="e.g. John Doe" />
+        </div>
+        <div class="col-6">
+          <label for="adminName">Admin Name</label>
+          <input id="adminName" type="text" placeholder="e.g. Jane Smith" />
+        </div>
+
+        <div class="col-6">
+          <label for="amount">Amount</label>
+          <input id="amount" type="number" min="0" step="0.01" placeholder="e.g. 100 or 2500" />
+        </div>
+        <div class="col-6">
+          <label for="currency">Currency</label>
+          <select id="currency">
+            <option value="TS">TS (Tanzania Shillings)</option>
+            <option value="USDT">USDT (Dollar)</option>
+          </select>
+        </div>
+
+        <div class="col-12">
+            <label for="maintSlider">Maintenance Portion</label>
+            <div class="slider-group">
+                <input type="range" id="maintSlider" min="0" max="10" value="10" step="1">
+                <output id="maintValue">10%</output>
+            </div>
+            <div class="hint">Adjusting this down adds the remainder to the Administrator's share.</div>
+        </div>
+
+        <div id="usdtOptions" class="usdt-options">
+            <div class="checkbox-group">
+                <input type="checkbox" id="includeTzs" />
+                <label for="includeTzs">Include TZS Conversion?</label>
+            </div>
+            <div id="rateBox">
+              <label for="rate">Exchange Rate (TZS per 1 USDT)</label>
+              <input id="rate" type="number" min="1" step="0.01" placeholder="e.g. 2500" />
+            </div>
+        </div>
+
+        <div class="col-12 actions">
+          <button class="btn-primary" id="btnGenerate">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" /></svg>
+            <span>Generate Report</span>
+          </button>
+          <button class="btn-outline" id="btnPrint" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6 3.189m0 10.64l.72-3.638m0 0L8.25 7.5l2.25-2.25m0 0l2.25 2.25L13.5 7.5l-1.5-1.5m0 0l-2.25-2.25m6.75 7.5l-1.5-1.5m0 0l-2.25 2.25m12 3c0 1.242-.99 2.25-2.21 2.25H4.21C2.99 19.5 2 18.508 2 17.25V8.25c0-1.242.99-2.25 2.21-2.25h15.58c1.22 0 2.21.992 2.21 2.25v9z" /></svg>
+            <span>Print / Save</span>
+          </button>
+          <button class="btn-danger" id="btnReset">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0011.667 0l3.181-3.183m-4.991-2.696L19.015 5.182a8.25 8.25 0 00-11.667 0L2.985 9.348z" /></svg>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- # Report Output -->
+      <div id="report" class="report">
+        <div class="report-header">
+          <div class="report-title">Profits Report</div>
+          <div class="report-meta">
+            <div id="reportDate">Date: —</div>
+            <div id="reportCurrency">Currency: —</div>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top: 8px;">
+          <div class="col-6">
+            <div class="badge" id="badgeOriginal">Original Amount: —</div>
+          </div>
+          <div class="col-6" style="text-align:right;">
+            <div class="badge" id="badgeRate" style="display:none;">Rate: —</div>
+          </div>
+        </div>
+
+        <div class="table-wrapper" style="margin-top: 14px;">
+            <table id="reportTable" class="table">
+              <thead>
+                <tr>
+                  <th>Portion</th>
+                  <th class="muted">Percent</th>
+                  <th>Amount</th>
+                  <th class="tzs-col">Amount in TZS</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+              <tfoot>
+                <tr class="super-admin-total-row">
+                  <td><strong>Super Administrator's Total</strong></td>
+                  <td id="sumSuperAdminPercent" class="muted">—</td>
+                  <td id="sumSuperAdminBase" class="sum-super-admin">—</td>
+                  <td id="sumSuperAdminTZS" class="sum-super-admin tzs-col">—</td>
+                </tr>
+                <tr>
+                  <td class="total">Total</td>
+                  <td class="muted">100%</td>
+                  <td id="totalBase" class="total">—</td>
+                  <td id="totalTZS" class="total tzs-col">—</td>
+                </tr>
+              </tfoot>
+            </table>
+        </div>
+
+        <div id="footerNote" class="footer-note">
+          # All summaries are shown in TZS whenever currency is USDT (using the rate above).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fmt = (n, decimals = 2) => (n === null || Number.isNaN(n)) ? "—" : Number(n).toLocaleString(undefined, { maximumFractionDigits: decimals, minimumFractionDigits: 0 });
+    const money = (n, code = '') => n === null ? "—" : `${fmt(n)}${code ? ' ' + code : ''}`;
+
+    // # DOM refs
+    const elSuperAdminName = document.getElementById('superAdminName');
+    const elAdminName = document.getElementById('adminName');
+    const elAmount = document.getElementById('amount');
+    const elCurrency = document.getElementById('currency');
+    const elMaintSlider = document.getElementById('maintSlider');
+    const elMaintValue = document.getElementById('maintValue');
+    const elUsdtOptions = document.getElementById('usdtOptions');
+    const elIncludeTzs = document.getElementById('includeTzs');
+    const elRateBox = document.getElementById('rateBox');
+    const elRate = document.getElementById('rate');
+    const elReport = document.getElementById('report');
+    const elReportTable = document.getElementById('reportTable');
+    const elRows = document.getElementById('rows');
+    const elSumSuperAdminBase = document.getElementById('sumSuperAdminBase');
+    const elSumSuperAdminTZS = document.getElementById('sumSuperAdminTZS');
+    const elSumSuperAdminPercent = document.getElementById('sumSuperAdminPercent');
+    const elTotalBase = document.getElementById('totalBase');
+    const elTotalTZS = document.getElementById('totalTZS');
+    const elBadgeOriginal = document.getElementById('badgeOriginal');
+    const elBadgeRate = document.getElementById('badgeRate');
+    const elReportDate = document.getElementById('reportDate');
+    const elReportCurrency = document.getElementById('reportCurrency');
+    const elFooterNote = document.getElementById('footerNote');
+    const btnGenerate = document.getElementById('btnGenerate');
+    const btnPrint = document.getElementById('btnPrint');
+    const btnReset = document.getElementById('btnReset');
+
+    function updateSliderFill() {
+        const min = elMaintSlider.min || 0;
+        const max = elMaintSlider.max || 10;
+        const val = elMaintSlider.value;
+        const percentage = ((val - min) / (max - min)) * 100;
+        elMaintSlider.style.setProperty('--slider-fill-percent', `${percentage}%`);
+    }
+
+    elCurrency.addEventListener('change', () => {
+      elUsdtOptions.classList.toggle('visible', elCurrency.value === 'USDT');
+      if (elCurrency.value !== 'USDT') {
+        elIncludeTzs.checked = false;
+        elRateBox.style.display = 'none';
+      }
+    });
+
+    elIncludeTzs.addEventListener('change', () => {
+      elRateBox.style.display = elIncludeTzs.checked ? 'block' : 'none';
+    });
+    
+    elMaintSlider.addEventListener('input', () => {
+        elMaintValue.textContent = `${elMaintSlider.value}%`;
+        updateSliderFill();
+    });
+
+    function compute() {
+      const amount = parseFloat(elAmount.value);
+      const currency = elCurrency.value;
+      const isUSDT = currency === 'USDT';
+      const wantsTzs = elIncludeTzs.checked;
+      const maintPercent = parseFloat(elMaintSlider.value) / 100;
+      const superAdminName = elSuperAdminName.value.trim();
+      const adminName = elAdminName.value.trim();
+
+      let rate = null;
+      if (isUSDT && wantsTzs) rate = parseFloat(elRate.value);
+      else if (!isUSDT) rate = 1;
+
+      if (Number.isNaN(amount) || amount <= 0) {
+        alert('Enter a valid Amount greater than 0.');
+        return null;
+      }
+      if (isUSDT && wantsTzs && (Number.isNaN(rate) || rate <= 0)) {
+        alert('Enter a valid Exchange Rate for TZS conversion.');
+        return null;
+      }
+
+      const adminBonusPercent = 0.10 - maintPercent;
+      const superAdminMainPercent = 0.50;
+      const adminPercent = 0.40 + adminBonusPercent;
+
+      const pSuperAdminMain = amount * superAdminMainPercent;
+      const pAdmin = amount * adminPercent;
+      const pMaint = amount * maintPercent;
+      
+      const sumSuperAdmin = pSuperAdminMain + pMaint;
+      const toTZS = v => (rate !== null) ? v * rate : null;
+
+      return {
+        amount, currency, rate,
+        portions: [
+          { name: 'Super Administrator', subname: superAdminName, percent: superAdminMainPercent, base: pSuperAdminMain, tzs: toTZS(pSuperAdminMain), class: 'text-gold', icon: true },
+          { name: 'Administrator', subname: adminName, percent: adminPercent, base: pAdmin, tzs: toTZS(pAdmin), class: 'text-green', icon: false },
+          { name: 'Maintenance', subname: `(for ${superAdminName || 'Super Admin'})`, percent: maintPercent, base: pMaint, tzs: toTZS(pMaint), class: '', icon: false },
+        ],
+        sumSuperAdmin: { base: sumSuperAdmin, tzs: toTZS(sumSuperAdmin), percent: superAdminMainPercent + maintPercent },
+        totals: { base: amount, tzs: toTZS(amount) }
+      };
+    }
+
+    function renderReport(data) {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      
+      elReportTable.classList.toggle('hide-tzs', !data.rate);
+      elFooterNote.style.display = data.rate ? '' : 'none';
+
+      elReportDate.textContent = `Date: ${dateStr}`;
+      elReportCurrency.textContent = `Currency: ${data.currency}${data.rate && data.currency === 'USDT' ? ' (with TZS conversion)' : ''}`;
+
+      const baseCode = data.currency === 'USDT' ? 'USDT' : 'TZS';
+      elBadgeOriginal.textContent = `Original Amount: ${money(data.amount, baseCode)}`;
+      elBadgeRate.style.display = (data.rate && data.currency === 'USDT') ? '' : 'none';
+      if (data.rate && data.currency === 'USDT') {
+        elBadgeRate.textContent = `Rate: ${fmt(data.rate)} TZS per 1 USDT`;
+      }
+
+      elRows.innerHTML = '';
+      const crownIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20"><path d="M11.02 3.122a1 1 0 00-2.04 0l-1.166 4.146a1 1 0 01-.952.691H2.53a1 1 0 00-.8 1.6l3.332 2.888a1 1 0 01.32 1.024l-1.52 4.364a1 1 0 001.54 1.118l3.6-2.42a1 1 0 011.196 0l3.6 2.42a1 1 0 001.54-1.118l-1.52-4.364a1 1 0 01.32-1.024l3.332-2.888a1 1 0 00-.8-1.6h-4.332a1 1 0 01-.952-.691L11.02 3.122z" /></svg>`;
+      data.portions.forEach(p => {
+        const tr = document.createElement('tr');
+        if (p.name === 'Administrator') {
+            tr.classList.add('admin-row');
+        }
+        const subnameHTML = p.subname ? `<div class="portion-subname">${p.subname}</div>` : '';
+        tr.innerHTML = `
+          <td>
+            <div class="portion-name">${p.icon ? crownIcon : ''} ${p.name}</div>
+            ${subnameHTML}
+          </td>
+          <td class="muted">${(p.percent * 100).toFixed(0)}%</td>
+          <td class="${p.class}">${money(p.base, baseCode)}</td>
+          <td class="tzs-col ${p.class}">${money(p.tzs, 'TZS')}</td>
+        `;
+        elRows.appendChild(tr);
+      });
+
+      elSumSuperAdminBase.textContent = money(data.sumSuperAdmin.base, baseCode);
+      elSumSuperAdminTZS.textContent = money(data.sumSuperAdmin.tzs, 'TZS');
+      elSumSuperAdminPercent.textContent = `= ${(data.sumSuperAdmin.percent * 100).toFixed(0)}%`;
+      elTotalBase.textContent = money(data.totals.base, baseCode);
+      elTotalTZS.textContent = money(data.totals.tzs, 'TZS');
+
+      elReport.classList.add('visible');
+      btnPrint.disabled = false;
+      document.title = 'Profits Report';
+    }
+
+    btnGenerate.addEventListener('click', () => {
+      const data = compute();
+      if (data) {
+        renderReport(data);
+        elReport.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+
+    btnPrint.addEventListener('click', () => window.print());
+
+    btnReset.addEventListener('click', () => {
+      elSuperAdminName.value = '';
+      elAdminName.value = '';
+      elAmount.value = '';
+      elCurrency.value = 'TS';
+      elRate.value = '';
+      elMaintSlider.value = 10;
+      elMaintValue.textContent = '10%';
+      updateSliderFill();
+      elIncludeTzs.checked = false;
+      elUsdtOptions.classList.remove('visible');
+      elRateBox.style.display = 'none';
+      elReport.classList.remove('visible');
+      btnPrint.disabled = true;
+      document.title = 'Profits Report';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    (() => {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      document.getElementById('reportDate').textContent = `Date: ${dateStr}`;
+      updateSliderFill();
+    })();
+  </script>
+</body>
+</html>
