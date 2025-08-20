@@ -195,7 +195,7 @@
       padding: 4px 10px; font-size: 12px; border-radius: 999px;
       border:1px solid var(--border); background:#071022; color: var(--muted);
     }
-    .total{ font-weight: 900; color: var(--accent-2); } /* Changed to blue */
+    .total{ font-weight: 900; color: var(--accent-2); }
     .sum-super-admin{ color: var(--gold); font-weight: 800; }
     .muted{ color: var(--muted); }
     .text-gold { color: var(--gold); font-weight: 700; }
@@ -203,13 +203,13 @@
 
     /* # Highlighting Styles */
     tr.admin-row td {
-        background-color: rgba(34, 197, 94, 0.08); /* Faint green highlight */
+        background-color: rgba(34, 197, 94, 0.08);
     }
     tr.super-admin-total-row {
         border-top: 2px solid var(--border);
     }
     tr.super-admin-total-row td {
-        background-color: rgba(245, 158, 11, 0.08); /* Faint gold highlight */
+        background-color: rgba(245, 158, 11, 0.08);
         font-weight: 900;
     }
 
@@ -230,6 +230,70 @@
       tr.admin-row td, tr.super-admin-total-row td { background-color: #f0f0f0 !important; }
       @page{ size: A4; margin: 16mm; }
     }
+
+    /* FINAL: High-fidelity light theme for PNG capture to match the target image */
+    .report-for-capture {
+      background: #ffffff !important;
+      border-color: transparent !important;
+      color: #6b7280; /* Base text color (medium gray) */
+    }
+    .report-for-capture .report-title { color: #4b5563 !important; font-weight: 800; }
+    .report-for-capture .report-meta { color: #9ca3af !important; }
+    .report-for-capture .badge {
+      background: #f9fafb !important;
+      border: 1px solid #f3f4f6 !important;
+      color: #6b7280 !important;
+    }
+    .report-for-capture .table {
+      background: #ffffff !important;
+      border: none !important;
+    }
+    .report-for-capture .table th {
+      color: #6b7280 !important;
+      font-weight: 700 !important;
+      border-bottom: 1px solid #f3f4f6 !important;
+    }
+    .report-for-capture .table td {
+      border-bottom: 1px solid #f3f4f6 !important;
+      color: #6b7280 !important;
+    }
+    .report-for-capture .table tr:last-child td,
+    .report-for-capture .table tfoot tr:first-child td {
+        border-bottom: none !important;
+    }
+    .report-for-capture tr.super-admin-total-row {
+      border-top: 1px solid #f3f4f6 !important;
+    }
+    .report-for-capture .portion-name {
+      color: #6b7280 !important;
+      font-weight: 700 !important;
+    }
+    .report-for-capture .portion-name svg {
+      color: #9ca3af !important;
+    }
+    .report-for-capture .portion-subname {
+      color: #111827 !important; /* Darkest text for names */
+      font-weight: 400 !important;
+    }
+    .report-for-capture td.sum-super-admin,
+    .report-for-capture td.total,
+    .report-for-capture td.text-gold,
+    .report-for-capture td.text-green,
+    .report-for-capture tfoot strong {
+        color: #4b5563 !important; /* Neutralize all colored text */
+        font-weight: 700 !important;
+    }
+    /* Row Highlights */
+    .report-for-capture tr.admin-row td {
+      background-color: #f0fdf4 !important;
+    }
+    .report-for-capture tr.super-admin-total-row td {
+      background-color: #fffbeb !important;
+    }
+    .report-for-capture .footer-note {
+      color: #9ca3af !important;
+    }
+
   </style>
 </head>
 <body>
@@ -289,9 +353,13 @@
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" /></svg>
             <span>Generate Report</span>
           </button>
-          <button class="btn-outline" id="btnPrint" disabled>
+          <button id="btnPrint" disabled>
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6 3.189m0 10.64l.72-3.638m0 0L8.25 7.5l2.25-2.25m0 0l2.25 2.25L13.5 7.5l-1.5-1.5m0 0l-2.25-2.25m6.75 7.5l-1.5-1.5m0 0l-2.25 2.25m12 3c0 1.242-.99 2.25-2.21 2.25H4.21C2.99 19.5 2 18.508 2 17.25V8.25c0-1.242.99-2.25 2.21-2.25h15.58c1.22 0 2.21.992 2.21 2.25v9z" /></svg>
             <span>Print / Save</span>
+          </button>
+          <button id="btnDownload" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+            <span>Download PNG</span>
           </button>
           <button class="btn-danger" id="btnReset">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0011.667 0l3.181-3.183m-4.991-2.696L19.015 5.182a8.25 8.25 0 00-11.667 0L2.985 9.348z" /></svg>
@@ -354,6 +422,9 @@
     </div>
   </div>
 
+  <!-- Switched to dom-to-image-more for better accuracy -->
+  <script src="https://cdn.jsdelivr.net/npm/dom-to-image-more@2.10.1/dist/dom-to-image-more.min.js"></script>
+
   <script>
     const fmt = (n, decimals = 2) => (n === null || Number.isNaN(n)) ? "—" : Number(n).toLocaleString(undefined, { maximumFractionDigits: decimals, minimumFractionDigits: 0 });
     const money = (n, code = '') => n === null ? "—" : `${fmt(n)}${code ? ' ' + code : ''}`;
@@ -384,6 +455,7 @@
     const elFooterNote = document.getElementById('footerNote');
     const btnGenerate = document.getElementById('btnGenerate');
     const btnPrint = document.getElementById('btnPrint');
+    const btnDownload = document.getElementById('btnDownload');
     const btnReset = document.getElementById('btnReset');
 
     function updateSliderFill() {
@@ -501,6 +573,7 @@
 
       elReport.classList.add('visible');
       btnPrint.disabled = false;
+      btnDownload.disabled = false;
       document.title = 'Profits Report';
     }
 
@@ -513,6 +586,50 @@
     });
 
     btnPrint.addEventListener('click', () => window.print());
+
+    // UPDATED: Download logic using dom-to-image-more and scaling for high resolution
+    btnDownload.addEventListener('click', () => {
+      if (typeof domtoimage === 'undefined') {
+        alert('Image library is not loaded yet. Please try again in a moment.');
+        return;
+      }
+      
+      btnDownload.disabled = true;
+      btnDownload.querySelector('span').textContent = 'Generating...';
+
+      // Temporarily apply light theme for capture
+      elReport.classList.add('report-for-capture');
+      
+      // Temporarily scale up for high resolution output
+      const scale = 2;
+      elReport.style.transform = `scale(${scale})`;
+      elReport.style.transformOrigin = 'top left';
+
+      domtoimage.toPng(elReport, {
+        bgcolor: '#ffffff',
+        width: elReport.scrollWidth * scale,
+        height: elReport.scrollHeight * scale
+      })
+      .then((dataUrl) => {
+        const link = document.createElement('a');
+        link.download = 'profits-report.png';
+        link.href = dataUrl;
+        link.click();
+      })
+      .catch((error) => {
+        console.error('Failed to generate PNG:', error);
+        alert('Sorry, there was an error creating the image.');
+      })
+      .finally(() => {
+        // ALWAYS remove temporary styles to restore the on-screen view
+        elReport.classList.remove('report-for-capture');
+        elReport.style.transform = '';
+        elReport.style.transformOrigin = '';
+        
+        btnDownload.disabled = false;
+        btnDownload.querySelector('span').textContent = 'Download PNG';
+      });
+    });
 
     btnReset.addEventListener('click', () => {
       elSuperAdminName.value = '';
@@ -528,6 +645,7 @@
       elRateBox.style.display = 'none';
       elReport.classList.remove('visible');
       btnPrint.disabled = true;
+      btnDownload.disabled = true;
       document.title = 'Profits Report';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
